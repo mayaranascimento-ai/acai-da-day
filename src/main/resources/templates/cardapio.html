@@ -41,6 +41,35 @@
             margin: 0;
         }
 
+        .selo-status-loja {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-top: 5px;
+        }
+
+        .selo-aberto {
+            background-color: rgba(25, 135, 84, 0.25);
+            color: #75F5B0;
+            border: 1px solid #28A745;
+        }
+
+        .selo-intervalo {
+            background-color: rgba(249, 194, 46, 0.22);
+            color: #FFE082;
+            border: 1px solid #F9C22E;
+        }
+
+        .selo-fechado {
+            background-color: rgba(220, 53, 69, 0.25);
+            color: #FF9AA2;
+            border: 1px solid #DC3545;
+        }
+
         .btn-acai {
             background-color: #F9C22E;
             color: #3B104E;
@@ -137,11 +166,28 @@
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-3" href="/cardapio">
             <img th:src="@{/img/logo.jpg}" alt="Açaí da Day" class="logo-site">
-            <div class="d-none d-sm-block">
-                <p class="slogan-topo">Sabor que conquista na primeira colherada!</p>
+            <div>
+                <p class="slogan-topo d-none d-sm-block">Sabor que conquista na primeira colherada!</p>
+                <div id="badgeStatusLoja" class="selo-status-loja selo-aberto">
+                    <span id="iconeStatusLoja">🟢</span>
+                    <span id="textoStatusLoja">Verificando horário...</span>
+                </div>
             </div>
         </a>
         <div class="d-flex gap-2 align-items-center flex-wrap">
+            <!-- Controle rápido exclusivo para Admin / Atendente -->
+            <div sec:authorize="hasAnyRole('ADMIN', 'ATENDENTE')" class="dropdown">
+                <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    Status Loja
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><button class="dropdown-item text-success fw-bold" type="button" onclick="alterarStatusLoja('abrir')">🟢 Forçar Aberto</button></li>
+                    <li><button class="dropdown-item text-danger fw-bold" type="button" onclick="alterarStatusLoja('fechar')">🔴 Fechar Mais Cedo</button></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><button class="dropdown-item small" type="button" onclick="alterarStatusLoja('auto')">🕒 Horário Automático</button></li>
+                </ul>
+            </div>
+
             <a sec:authorize="isAuthenticated()" href="/cliente/meus-pedidos" class="btn btn-outline-warning btn-sm fw-bold">Meus Pedidos</a>
             <a sec:authorize="hasAnyRole('ADMIN', 'ATENDENTE')" href="/painel/pedidos" class="btn btn-acai btn-sm">Painel Loja</a>
             <a sec:authorize="!isAuthenticated()" href="/login" class="btn btn-acai btn-sm">Entrar / Cadastrar</a>
@@ -153,10 +199,28 @@
 </nav>
 
 <div class="container pb-5 flex-grow-1">
+    <!-- Aviso quando a loja estiver fechada -->
+    <div id="alertaLojaFechada" class="alert alert-danger d-none shadow-sm mb-4" style="border-radius: 14px;">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <strong>🔴 Estamos fechados no momento!</strong>
+                <span class="small d-block">Funcionamento: Seg, Qua e Qui (13:00 às 22:30) | Sex a Dom (13:00 às 23:00) | Intervalo diário: 17h às 19h | Folga às Terças.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aviso quando estiver no intervalo das 17h às 19h -->
+    <div id="alertaLojaIntervalo" class="alert alert-warning d-none shadow-sm mb-4" style="border-radius: 14px; border: 2px solid #F9C22E; background-color: #FFF6DC; color: #3B104E;">
+        <div>
+            <strong>🟡 Horário de Intervalo (17:00 às 19:00) — Pedidos liberados!</strong>
+            <span class="small d-block">Você pode montar e enviar seu pedido normalmente agora. As entregas serão iniciadas logo após as <strong>19:00</strong>.</span>
+        </div>
+    </div>
+
     <div class="row g-4">
         <div class="col-lg-7">
             <h4 class="fw-bold mb-1" style="color: #3B104E;">1. Escolha seu Açaí ou Milkshake</h4>
-            <p class="text-muted small mb-3">Excedentes além da cota grátis do copo: +R$ 1,00 por adicional seco | +R$ 2,00 por fruta extra</p>
+            <p class="text-muted small mb-3">Excedentes além da cota grátis do copo: +R$ 1,00 por adicional seco ou fruta extra</p>
             <div class="row g-3">
                 <div class="col-md-6" th:each="prod : ${produtos}">
                     <div class="card h-100 shadow-sm card-produto">
@@ -196,6 +260,10 @@
                         <span class="preco-destaque" id="total-carrinho">R$ 0.00</span>
                     </div>
 
+                    <div id="avisoCarrinhoIntervalo" class="alert alert-warning py-2 small d-none" style="background-color: #FFF6DC; border-color: #F9C22E; color: #3B104E;">
+                        🕒 <strong>Entrega agendada para às 19:00:</strong> estamos no intervalo (17h–19h), seu pedido já fica garantido na fila!
+                    </div>
+
                     <div sec:authorize="!isAuthenticated()" class="alert alert-warning text-center">
                         Faça <a href="/login" class="fw-bold" style="color: #3B104E;">login</a> ou <a href="/cadastro" class="fw-bold" style="color: #3B104E;">cadastre-se</a> para finalizar seu pedido!
                     </div>
@@ -223,7 +291,7 @@
                             <input type="text" name="detalhesPagamento" id="detalhesPagamento" class="form-control form-control-sm" placeholder="Enviar comprovante no WhatsApp">
                         </div>
 
-                        <button type="submit" class="btn btn-finalizar w-100">Finalizar Pedido e Ir para WhatsApp</button>
+                        <button type="submit" id="btnFinalizarPedido" class="btn btn-finalizar w-100">Finalizar Pedido e Ir para WhatsApp</button>
                     </form>
                 </div>
             </div>
@@ -321,7 +389,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <h6 class="fw-bold text-success border-bottom pb-1 small">🍓 Frutas (Contam na cota grátis | Extra: +R$ 2,00)</h6>
+                        <h6 class="fw-bold text-success border-bottom pb-1 small">🍓 Frutas (Contam na cota grátis | Extra: +R$ 1,00)</h6>
                         <div class="row g-1" id="grupoFrutas"></div>
                     </div>
 
@@ -355,6 +423,7 @@
 
 <footer>
     <p class="mb-1"><span>Açaí da Day</span> — Sabor que conquista na primeira colherada!</p>
+    <p class="mb-1 small">🕒 Seg, Qua e Qui: 13h às 22h30 | Sex a Dom: 13h às 23h | Intervalo diário: 17h às 19h | Terça: Folga</p>
     <p class="mb-0">📱 WhatsApp: <span>(84) 9.9603-8471</span></p>
 </footer>
 
@@ -363,8 +432,12 @@
     let carrinho = [];
     let produtoAtual = null;
     let modalObj = null;
+    let lojaAberta = true;
 
     document.addEventListener("DOMContentLoaded", () => {
+        carregarStatusLoja();
+        setInterval(carregarStatusLoja, 60000);
+
         document.querySelectorAll("#todosAdicionaisData > div").forEach(el => {
             const id = el.dataset.id;
             const nomeCompleto = el.dataset.nome;
@@ -390,6 +463,63 @@
             document.getElementById(targetId).appendChild(col);
         });
     });
+
+    function carregarStatusLoja() {
+        fetch('/api/loja/status')
+            .then(r => r.json())
+            .then(aplicarStatusUI)
+            .catch(() => {});
+    }
+
+    function alterarStatusLoja(modo) {
+        fetch('/api/loja/alternar?modo=' + modo, { method: 'POST' })
+            .then(r => r.json())
+            .then(aplicarStatusUI);
+    }
+
+    function aplicarStatusUI(data) {
+        lojaAberta = data.aberto;
+        const badge = document.getElementById('badgeStatusLoja');
+        const icone = document.getElementById('iconeStatusLoja');
+        const texto = document.getElementById('textoStatusLoja');
+        const alertaFechada = document.getElementById('alertaLojaFechada');
+        const alertaIntervalo = document.getElementById('alertaLojaIntervalo');
+        const avisoCarrinhoIntervalo = document.getElementById('avisoCarrinhoIntervalo');
+        const btnFin = document.getElementById('btnFinalizarPedido');
+
+        texto.innerText = data.mensagem;
+
+        badge.classList.remove('selo-aberto', 'selo-intervalo', 'selo-fechado');
+        alertaFechada.classList.add('d-none');
+        alertaIntervalo.classList.add('d-none');
+        avisoCarrinhoIntervalo.classList.add('d-none');
+
+        if (!data.aberto) {
+            badge.classList.add('selo-fechado');
+            icone.innerText = '🔴';
+            alertaFechada.classList.remove('d-none');
+            if (btnFin) {
+                btnFin.disabled = true;
+                btnFin.innerText = 'Loja Fechada no Momento';
+            }
+        } else if (data.intervalo) {
+            badge.classList.add('selo-intervalo');
+            icone.innerText = '🟡';
+            alertaIntervalo.classList.remove('d-none');
+            avisoCarrinhoIntervalo.classList.remove('d-none');
+            if (btnFin) {
+                btnFin.disabled = false;
+                btnFin.innerText = 'Enviar Pedido (Entrega às 19:00)';
+            }
+        } else {
+            badge.classList.add('selo-aberto');
+            icone.innerText = '🟢';
+            if (btnFin) {
+                btnFin.disabled = false;
+                btnFin.innerText = 'Finalizar Pedido e Ir para WhatsApp';
+            }
+        }
+    }
 
     function abrirModalAdicionais(btn) {
         const nome = btn.getAttribute('data-nome');
@@ -424,12 +554,10 @@
             c.disabled = false;
         });
 
-        // Reseta modo base
         document.getElementById('modoNormal').checked = true;
         document.getElementById('avisoSoCremes').classList.add('d-none');
         document.getElementById('opcaoSoCremesWrapper').classList.toggle('d-none', ehMilkshake);
 
-        // Oculta frutas/adicionais/extras no Milkshake
         document.getElementById('secoesSomenteAcai').classList.toggle('d-none', ehMilkshake);
         document.getElementById('linhaCotaFrutas').classList.toggle('d-none', ehMilkshake);
         document.getElementById('maxCremesLabel').innerText = ehMilkshake ? '1' : '2';
@@ -437,7 +565,6 @@
             ? '🍨 Sabor do Milkshake — Creme Grátis (Escolha 1 ou marque Só Açaí)'
             : '🍨 Cremes / Sorvetes Grátis (Escolha até 2)';
 
-        // Regra de Embalagem
         const opcaoIsoporWrapper = document.getElementById('opcaoIsoporWrapper');
         const opcaoCopoWrapper = document.getElementById('opcaoCopoWrapper');
         const avisoFixoEmbalagem = document.getElementById('avisoFixoEmbalagem');
@@ -654,6 +781,10 @@
     }
 
     function validarEnvio() {
+        if (!lojaAberta) {
+            alert('A loja está fechada no momento! Confira nossos horários de funcionamento.');
+            return false;
+        }
         if (carrinho.length === 0) {
             alert('Adicione pelo menos um açaí ao carrinho!');
             return false;
