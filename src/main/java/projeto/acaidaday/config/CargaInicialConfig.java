@@ -23,29 +23,39 @@ public class CargaInicialConfig {
                                    AdicionalRepository adicionalRepo,
                                    PasswordEncoder encoder) {
         return args -> {
-            if (usuarioRepo.count() == 0) {
+            // Remove os usuários antigos de teste caso ainda existam no banco
+            usuarioRepo.findAll().forEach(u -> {
+                if ("admin@acaidaday.com".equalsIgnoreCase(u.getEmail())
+                        || "atendente@acaidaday.com".equalsIgnoreCase(u.getEmail())
+                        || "cliente@acaidaday.com".equalsIgnoreCase(u.getEmail())) {
+                    usuarioRepo.delete(u);
+                }
+            });
+
+            // Garante que o Admin Principal exista com o e-mail e senha fixos
+            boolean existeAdmin = usuarioRepo.findAll().stream()
+                    .anyMatch(u -> "dayane.mayara2014@gmail.com".equalsIgnoreCase(u.getEmail()));
+            if (!existeAdmin) {
                 Usuario admin = new Usuario();
-                admin.setNome("Dayane (Admin)");
-                admin.setEmail("admin@acaidaday.com");
+                admin.setNome("Dayane Mayara (Admin)");
+                admin.setEmail("dayane.mayara2014@gmail.com");
                 admin.setTelefone("84996038471");
-                admin.setSenha(encoder.encode("123456"));
+                admin.setSenha(encoder.encode("120607"));
                 admin.setPerfil("ADMIN");
+                usuarioRepo.save(admin);
+            }
 
+            // Garante que a Atendente Principal exista com o e-mail e senha fixos
+            boolean existeAtendente = usuarioRepo.findAll().stream()
+                    .anyMatch(u -> "emanuelly.mayara2014@gmail.com".equalsIgnoreCase(u.getEmail()));
+            if (!existeAtendente) {
                 Usuario atendente = new Usuario();
-                atendente.setNome("Atendente Loja");
-                atendente.setEmail("atendente@acaidaday.com");
+                atendente.setNome("Emanuelly Mayara (Atendente)");
+                atendente.setEmail("emanuelly.mayara2014@gmail.com");
                 atendente.setTelefone("84996038471");
-                atendente.setSenha(encoder.encode("123456"));
+                atendente.setSenha(encoder.encode("260587"));
                 atendente.setPerfil("ATENDENTE");
-
-                Usuario cliente = new Usuario();
-                cliente.setNome("Cliente Teste");
-                cliente.setEmail("cliente@acaidaday.com");
-                cliente.setTelefone("84999990000");
-                cliente.setSenha(encoder.encode("123456"));
-                cliente.setPerfil("CLIENTE");
-
-                usuarioRepo.saveAll(List.of(admin, atendente, cliente));
+                usuarioRepo.save(atendente);
             }
 
             if (produtoRepo.count() == 0) {

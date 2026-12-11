@@ -5,22 +5,146 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cardápio - Açaí da Day</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
     <style>
-        body { background-color: #f8f5fa; }
-        .navbar-acai { background-color: #4a148c; }
-        .btn-acai { background-color: #6a1b9a; color: white; }
-        .btn-acai:hover { background-color: #4a148c; color: white; }
-        .badge-cota { background-color: #f3e5f5; color: #4a148c; border: 1px solid #ce93d8; }
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+        body {
+            background-color: #F8F4FA;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, h5, .titulo-fonte {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .navbar-acai {
+            background-color: #3B104E !important;
+            border-bottom: 4px solid #F9C22E;
+            box-shadow: 0 4px 12px rgba(59, 16, 78, 0.25);
+        }
+
+        .logo-site {
+            height: 75px;
+            width: auto;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .slogan-topo {
+            font-family: 'Fredoka', sans-serif;
+            color: #F9C22E;
+            font-size: 1.05rem;
+            margin: 0;
+        }
+
+        .btn-acai {
+            background-color: #F9C22E;
+            color: #3B104E;
+            font-weight: 700;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 16px;
+            transition: 0.2s;
+        }
+
+        .btn-acai:hover {
+            background-color: #E0A810;
+            color: #3B104E;
+            transform: translateY(-2px);
+        }
+
+        .btn-finalizar {
+            background-color: #3B104E;
+            color: #F9C22E;
+            font-weight: 700;
+            border-radius: 25px;
+            padding: 10px;
+            border: 2px solid #F9C22E;
+            transition: 0.2s;
+        }
+
+        .btn-finalizar:hover {
+            background-color: #290A37;
+            color: #F9C22E;
+        }
+
+        .card-produto {
+            border-radius: 16px;
+            border: 2px solid #EBDDF2;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card-produto:hover {
+            transform: translateY(-3px);
+            border-color: #F9C22E;
+        }
+
+        .badge-tamanho {
+            background-color: #3B104E;
+            color: #F9C22E;
+        }
+
+        .preco-destaque {
+            color: #3B104E;
+            background-color: #FFF6DC;
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+
+        .badge-cota {
+            background-color: #F3E5F5;
+            color: #3B104E;
+            border: 1px solid #CE93D8;
+        }
+
+        .box-destaque-opcao {
+            background-color: #FFF6DC;
+            border: 2px solid #F9C22E;
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #3B104E;
+        }
+
+        .carrinho-header {
+            background-color: #3B104E;
+            color: #F9C22E;
+            border-bottom: 3px solid #F9C22E;
+            border-radius: 14px 14px 0 0 !important;
+        }
+
+        footer {
+            background-color: #3B104E;
+            color: #FFFFFF;
+            text-align: center;
+            padding: 18px;
+            margin-top: auto;
+            border-top: 4px solid #F9C22E;
+        }
+
+        footer span {
+            color: #F9C22E;
+            font-weight: 700;
+        }
     </style>
 </head>
 <body>
+
 <nav class="navbar navbar-expand-lg navbar-dark navbar-acai mb-4">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="/cardapio">🍇 Açaí da Day</a>
-        <div class="d-flex gap-2 align-items-center">
-            <a sec:authorize="isAuthenticated()" href="/cliente/meus-pedidos" class="btn btn-outline-light btn-sm">Meus Pedidos</a>
-            <a sec:authorize="hasAnyRole('ADMIN', 'ATENDENTE')" href="/painel/pedidos" class="btn btn-warning btn-sm fw-bold">Painel Loja</a>
-            <a sec:authorize="!isAuthenticated()" href="/login" class="btn btn-light btn-sm fw-bold">Entrar / Cadastrar</a>
+        <a class="navbar-brand d-flex align-items-center gap-3" href="/cardapio">
+            <img th:src="@{/img/logo.jpg}" alt="Açaí da Day" class="logo-site">
+            <div class="d-none d-sm-block">
+                <p class="slogan-topo">Sabor que conquista na primeira colherada!</p>
+            </div>
+        </a>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a sec:authorize="isAuthenticated()" href="/cliente/meus-pedidos" class="btn btn-outline-warning btn-sm fw-bold">Meus Pedidos</a>
+            <a sec:authorize="hasAnyRole('ADMIN', 'ATENDENTE')" href="/painel/pedidos" class="btn btn-acai btn-sm">Painel Loja</a>
+            <a sec:authorize="!isAuthenticated()" href="/login" class="btn btn-acai btn-sm">Entrar / Cadastrar</a>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="m-0">
                 <button class="btn btn-outline-light btn-sm" type="submit">Sair</button>
             </form>
@@ -28,23 +152,23 @@
     </div>
 </nav>
 
-<div class="container pb-5">
+<div class="container pb-5 flex-grow-1">
     <div class="row g-4">
         <div class="col-lg-7">
-            <h4 class="fw-bold mb-1">1. Escolha seu Açaí ou Milkshake</h4>
+            <h4 class="fw-bold mb-1" style="color: #3B104E;">1. Escolha seu Açaí ou Milkshake</h4>
             <p class="text-muted small mb-3">Excedentes além da cota grátis do copo: +R$ 1,00 por adicional seco | +R$ 2,00 por fruta extra</p>
             <div class="row g-3">
                 <div class="col-md-6" th:each="prod : ${produtos}">
-                    <div class="card h-100 shadow-sm border-0">
+                    <div class="card h-100 shadow-sm card-produto">
                         <div class="card-body d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-start mb-1">
-                                <h5 class="card-title fw-bold mb-0" th:text="${prod.nome}">Açaí</h5>
-                                <span class="badge bg-secondary" th:text="${prod.tamanho}">500ml</span>
+                                <h5 class="card-title fw-bold mb-0" style="color: #3B104E;" th:text="${prod.nome}">Açaí</h5>
+                                <span class="badge badge-tamanho" th:text="${prod.tamanho}">500ml</span>
                             </div>
                             <p class="card-text text-muted small flex-grow-1" th:text="${prod.descricao}">Descrição</p>
                             <div class="d-flex justify-content-between align-items-center mt-3">
-                                <span class="fs-5 fw-bold text-success">R$ <span th:text="${#numbers.formatDecimal(prod.preco, 1, 2)}">0,00</span></span>
-                                <button type="button" class="btn btn-acai btn-sm fw-bold"
+                                <span class="fs-5 fw-bold preco-destaque">R$ <span th:text="${#numbers.formatDecimal(prod.preco, 1, 2)}">0,00</span></span>
+                                <button type="button" class="btn btn-acai btn-sm"
                                         th:data-id="${prod.id}"
                                         th:data-nome="${prod.nome}"
                                         th:data-tamanho="${prod.tamanho}"
@@ -60,20 +184,20 @@
         </div>
 
         <div class="col-lg-5">
-            <div class="card shadow border-0">
-                <div class="card-header bg-dark text-white fw-bold">🛒 Seu Carrinho</div>
+            <div class="card shadow border-0" style="border-radius: 16px;">
+                <div class="card-header carrinho-header fw-bold titulo-fonte fs-5">🛒 Seu Carrinho</div>
                 <div class="card-body">
                     <div id="lista-carrinho" class="mb-3">
                         <p class="text-muted text-center my-3">Seu carrinho está vazio.</p>
                     </div>
                     <hr>
                     <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
-                        <span>Total:</span>
-                        <span class="text-success" id="total-carrinho">R$ 0.00</span>
+                        <span style="color: #3B104E;">Total:</span>
+                        <span class="preco-destaque" id="total-carrinho">R$ 0.00</span>
                     </div>
 
                     <div sec:authorize="!isAuthenticated()" class="alert alert-warning text-center">
-                        Faça <a href="/login" class="fw-bold">login</a> ou <a href="/cadastro" class="fw-bold">cadastre-se</a> para finalizar seu pedido!
+                        Faça <a href="/login" class="fw-bold" style="color: #3B104E;">login</a> ou <a href="/cadastro" class="fw-bold" style="color: #3B104E;">cadastre-se</a> para finalizar seu pedido!
                     </div>
 
                     <form sec:authorize="isAuthenticated()" th:action="@{/cliente/finalizar-pedido}" method="post" onsubmit="return validarEnvio()">
@@ -99,7 +223,7 @@
                             <input type="text" name="detalhesPagamento" id="detalhesPagamento" class="form-control form-control-sm" placeholder="Enviar comprovante no WhatsApp">
                         </div>
 
-                        <button type="submit" class="btn btn-success w-100 fw-bold">Finalizar Pedido e Ir para WhatsApp</button>
+                        <button type="submit" class="btn btn-finalizar w-100">Finalizar Pedido e Ir para WhatsApp</button>
                     </form>
                 </div>
             </div>
@@ -110,9 +234,9 @@
 <!-- Modal Personalizar Item -->
 <div class="modal fade" id="modalAdicionais" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content">
+        <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
             <div class="modal-header navbar-acai text-white">
-                <h5 class="modal-title" id="modalProdutoTitulo">Personalizar Açaí</h5>
+                <h5 class="modal-title" style="color: #F9C22E;" id="modalProdutoTitulo">Personalizar Açaí</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -120,9 +244,10 @@
                     💪 <strong>Açaí Proteico:</strong> Já inclui <strong>Whey Protein</strong> obrigatoriamente + 4 adicionais/frutas grátis à sua escolha!
                 </div>
                 <div id="avisoMilkshake" class="alert alert-info py-2 small d-none">
-                    🥤 <strong>Milkshake 400ml:</strong> Selecione <strong>1 Creme</strong> abaixo para o sabor do seu milkshake (ou deixe sem creme para sabor Açaí).
+                    🥤 <strong>Milkshake 400ml:</strong> Servido no <strong>Copo</strong>. Escolha <strong>1 Creme</strong> (ou marque Só Açaí) e até <strong>2 Coberturas</strong>.
                 </div>
 
+                <!-- Quantidade e Cotas -->
                 <div class="row g-2 mb-3 align-items-center">
                     <div class="col-md-4">
                         <label class="form-label fw-bold small mb-1">Quantidade:</label>
@@ -130,35 +255,80 @@
                     </div>
                     <div class="col-md-8">
                         <div class="p-2 rounded badge-cota small">
-                            <div>🎁 <strong>Cota grátis de Frutas/Adicionais:</strong> <span id="infoCota">0/0</span></div>
-                            <div>🍨 <strong>Cremes grátis:</strong> <span id="infoCremes">0</span>/2 | 🍫 <strong>Coberturas grátis:</strong> <span id="infoCoberturas">0</span>/2</div>
+                            <div id="linhaCotaFrutas">🎁 <strong>Cota grátis de Frutas/Adicionais:</strong> <span id="infoCota">0/0</span></div>
+                            <div>🍨 <strong>Cremes grátis:</strong> <span id="infoCremes">0</span>/<span id="maxCremesLabel">2</span> | 🍫 <strong>Coberturas grátis:</strong> <span id="infoCoberturas">0</span>/2</div>
                         </div>
                     </div>
                 </div>
 
+                <!-- Escolha da Embalagem -->
+                <div class="box-destaque-opcao mb-3" id="blocoEmbalagem">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="fw-bold small">📦 Embalagem:</span>
+                        <div id="opcoesEmbalagemRadio" class="d-flex gap-3">
+                            <div class="form-check m-0" id="opcaoIsoporWrapper">
+                                <input class="form-check-input" type="radio" name="tipoEmbalagem" id="embIsopor" value="Isopor" checked>
+                                <label class="form-check-label fw-bold small" for="embIsopor">🥡 Isopor (Padrão)</label>
+                            </div>
+                            <div class="form-check m-0" id="opcaoCopoWrapper">
+                                <input class="form-check-input" type="radio" name="tipoEmbalagem" id="embCopo" value="Copo">
+                                <label class="form-check-label fw-bold small" for="embCopo">🥤 Copo</label>
+                            </div>
+                        </div>
+                    </div>
+                    <small class="text-muted d-none mt-1" id="avisoFixoEmbalagem"></small>
+                </div>
+
+                <!-- Escolha da Base: Açaí + Cremes / Só Açaí / Só Cremes -->
+                <div class="box-destaque-opcao mb-3" id="blocoBaseAcai">
+                    <div class="fw-bold small mb-2">🥄 Como você quer a base?</div>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <div class="form-check m-0">
+                            <input class="form-check-input" type="radio" name="modoBase" id="modoNormal" value="normal" checked onchange="alterarModoBase('normal')">
+                            <label class="form-check-label fw-bold small" for="modoNormal">🍇🍨 Açaí + Cremes (Padrão)</label>
+                        </div>
+                        <div class="form-check m-0">
+                            <input class="form-check-input" type="radio" name="modoBase" id="modoSoAcai" value="so_acai" onchange="alterarModoBase('so_acai')">
+                            <label class="form-check-label fw-bold small" for="modoSoAcai">🍇 Só Açaí (Sem Creme)</label>
+                        </div>
+                        <div class="form-check m-0" id="opcaoSoCremesWrapper">
+                            <input class="form-check-input" type="radio" name="modoBase" id="modoSoCremes" value="so_cremes" onchange="alterarModoBase('so_cremes')">
+                            <label class="form-check-label fw-bold small" for="modoSoCremes">🍨 Só Cremes (Sem Açaí)</label>
+                        </div>
+                    </div>
+                    <small class="text-danger fw-bold d-none mt-1" id="avisoSoCremes">
+                        * Base sem açaí selecionada! Escolha abaixo até 2 cremes para preencher seu recipiente + seus adicionais.
+                    </small>
+                </div>
+
+                <!-- Cremes -->
                 <div class="mb-3">
-                    <h6 class="fw-bold text-primary border-bottom pb-1 small">🍨 Cremes / Sorvetes Grátis (Escolha até 2)</h6>
+                    <h6 class="fw-bold border-bottom pb-1 small" style="color: #3B104E;" id="tituloCremesModal">🍨 Cremes / Sorvetes Grátis (Escolha até 2)</h6>
                     <div class="row g-1" id="grupoCremes"></div>
                 </div>
 
+                <!-- Coberturas -->
                 <div class="mb-3">
-                    <h6 class="fw-bold text-primary border-bottom pb-1 small">🍫 Coberturas Grátis (Escolha até 2)</h6>
+                    <h6 class="fw-bold border-bottom pb-1 small" style="color: #3B104E;">🍫 Coberturas Grátis (Escolha até 2)</h6>
                     <div class="row g-1" id="grupoCoberturas"></div>
                 </div>
 
-                <div class="mb-3">
-                    <h6 class="fw-bold text-danger border-bottom pb-1 small">⭐ Cremes & Coberturas Especiais (Acréscimo fixo)</h6>
-                    <div class="row g-1" id="grupoExtras"></div>
-                </div>
+                <!-- Seções exclusivas de Açaí/Cremes (ocultas no Milkshake) -->
+                <div id="secoesSomenteAcai">
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-danger border-bottom pb-1 small">⭐ Cremes & Coberturas Especiais (Acréscimo fixo)</h6>
+                        <div class="row g-1" id="grupoExtras"></div>
+                    </div>
 
-                <div class="mb-3">
-                    <h6 class="fw-bold text-success border-bottom pb-1 small">🍓 Frutas (Contam na cota grátis | Extra: +R$ 2,00)</h6>
-                    <div class="row g-1" id="grupoFrutas"></div>
-                </div>
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-success border-bottom pb-1 small">🍓 Frutas (Contam na cota grátis | Extra: +R$ 2,00)</h6>
+                        <div class="row g-1" id="grupoFrutas"></div>
+                    </div>
 
-                <div class="mb-2">
-                    <h6 class="fw-bold text-dark border-bottom pb-1 small">🥜 Adicionais & Complementos (Contam na cota grátis | Extra: +R$ 1,00)</h6>
-                    <div class="row g-1" id="grupoAdicionais"></div>
+                    <div class="mb-2">
+                        <h6 class="fw-bold text-dark border-bottom pb-1 small">🥜 Adicionais & Complementos (Contam na cota grátis | Extra: +R$ 1,00)</h6>
+                        <div class="row g-1" id="grupoAdicionais"></div>
+                    </div>
                 </div>
 
                 <!-- Dados carregados pelo Thymeleaf -->
@@ -170,18 +340,23 @@
                     </div>
                 </div>
 
-                <div class="alert alert-success mt-3 mb-0 py-2 d-flex justify-content-between align-items-center">
+                <div class="alert mt-3 mb-0 py-2 d-flex justify-content-between align-items-center" style="background-color: #FFF6DC; border: 1px solid #F9C22E; color: #3B104E;">
                     <span class="fw-bold small">Subtotal deste item:</span>
                     <span class="fs-5 fw-bold" id="previewSubtotalModal">R$ 0,00</span>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-acai fw-bold" onclick="confirmarItemCarrinho()">Adicionar ao Carrinho</button>
+                <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-acai" onclick="confirmarItemCarrinho()">Adicionar ao Carrinho</button>
             </div>
         </div>
     </div>
 </div>
+
+<footer>
+    <p class="mb-1"><span>Açaí da Day</span> — Sabor que conquista na primeira colherada!</p>
+    <p class="mb-0">📱 WhatsApp: <span>(84) 9.9603-8471</span></p>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -222,13 +397,14 @@
         const nomeLower = nome.toLowerCase();
         const tamLower = tamanho.toLowerCase();
         const ehMilkshake = nomeLower.includes('milkshake');
+        const ehUmLitro = tamLower.includes('1000') || nomeLower.includes('1 litro') || nomeLower.includes('1000');
 
         let cota = 0;
         if (!ehMilkshake) {
             if (tamLower.includes('200') || nomeLower.includes('200')) cota = 3;
             else if (tamLower.includes('300') || nomeLower.includes('300')) cota = 4;
             else if (tamLower.includes('500') || nomeLower.includes('500')) cota = 5;
-            else if (tamLower.includes('1000') || nomeLower.includes('1 litro')) cota = 8;
+            else if (ehUmLitro) cota = 8;
         }
 
         produtoAtual = {
@@ -237,12 +413,53 @@
             preco: parseFloat(btn.getAttribute('data-preco')),
             cota: cota,
             ehMilkshake: ehMilkshake,
-            ehProteico: nomeLower.includes('proteico')
+            ehProteico: nomeLower.includes('proteico'),
+            ehUmLitro: ehUmLitro
         };
 
         document.getElementById('modalProdutoTitulo').innerText = produtoAtual.nome;
         document.getElementById('modalQuantidade').value = 1;
-        document.querySelectorAll('.check-adicional').forEach(c => c.checked = false);
+        document.querySelectorAll('.check-adicional').forEach(c => {
+            c.checked = false;
+            c.disabled = false;
+        });
+
+        // Reseta modo base
+        document.getElementById('modoNormal').checked = true;
+        document.getElementById('avisoSoCremes').classList.add('d-none');
+        document.getElementById('opcaoSoCremesWrapper').classList.toggle('d-none', ehMilkshake);
+
+        // Oculta frutas/adicionais/extras no Milkshake
+        document.getElementById('secoesSomenteAcai').classList.toggle('d-none', ehMilkshake);
+        document.getElementById('linhaCotaFrutas').classList.toggle('d-none', ehMilkshake);
+        document.getElementById('maxCremesLabel').innerText = ehMilkshake ? '1' : '2';
+        document.getElementById('tituloCremesModal').innerText = ehMilkshake
+            ? '🍨 Sabor do Milkshake — Creme Grátis (Escolha 1 ou marque Só Açaí)'
+            : '🍨 Cremes / Sorvetes Grátis (Escolha até 2)';
+
+        // Regra de Embalagem
+        const opcaoIsoporWrapper = document.getElementById('opcaoIsoporWrapper');
+        const opcaoCopoWrapper = document.getElementById('opcaoCopoWrapper');
+        const avisoFixoEmbalagem = document.getElementById('avisoFixoEmbalagem');
+
+        if (ehMilkshake) {
+            opcaoIsoporWrapper.classList.add('d-none');
+            opcaoCopoWrapper.classList.remove('d-none');
+            document.getElementById('embCopo').checked = true;
+            avisoFixoEmbalagem.innerText = '* Milkshake 400ml é servido no Copo.';
+            avisoFixoEmbalagem.classList.remove('d-none');
+        } else if (ehUmLitro) {
+            opcaoIsoporWrapper.classList.remove('d-none');
+            opcaoCopoWrapper.classList.add('d-none');
+            document.getElementById('embIsopor').checked = true;
+            avisoFixoEmbalagem.innerText = '* Tamanho 1 Litro disponível apenas na embalagem de Isopor.';
+            avisoFixoEmbalagem.classList.remove('d-none');
+        } else {
+            opcaoIsoporWrapper.classList.remove('d-none');
+            opcaoCopoWrapper.classList.remove('d-none');
+            document.getElementById('embIsopor').checked = true;
+            avisoFixoEmbalagem.classList.add('d-none');
+        }
 
         document.getElementById('avisoProteico').classList.toggle('d-none', !produtoAtual.ehProteico);
         document.getElementById('avisoMilkshake').classList.toggle('d-none', !produtoAtual.ehMilkshake);
@@ -252,9 +469,38 @@
         modalObj.show();
     }
 
+    function alterarModoBase(modo) {
+        const cremes = document.querySelectorAll('.check-adicional[data-tipo="creme"]');
+        const avisoSoCremes = document.getElementById('avisoSoCremes');
+
+        if (modo === 'so_acai') {
+            cremes.forEach(c => {
+                c.checked = false;
+                c.disabled = true;
+            });
+            avisoSoCremes.classList.add('d-none');
+        } else if (modo === 'so_cremes') {
+            cremes.forEach(c => {
+                c.disabled = false;
+            });
+            avisoSoCremes.classList.remove('d-none');
+        } else {
+            cremes.forEach(c => {
+                c.disabled = false;
+            });
+            avisoSoCremes.classList.add('d-none');
+        }
+        atualizarPreviewModal();
+    }
+
     function validarCheckbox(chk) {
         const tipo = chk.dataset.tipo;
         if (tipo === 'creme') {
+            const modoBase = document.querySelector('input[name="modoBase"]:checked')?.value;
+            if (modoBase === 'so_acai') {
+                chk.checked = false;
+                return;
+            }
             const maxCremes = produtoAtual.ehMilkshake ? 1 : 2;
             const marcados = document.querySelectorAll('.check-adicional[data-tipo="creme"]:checked');
             if (marcados.length > maxCremes) {
@@ -266,7 +512,7 @@
             const marcados = document.querySelectorAll('.check-adicional[data-tipo="cobertura"]:checked');
             if (marcados.length > 2) {
                 chk.checked = false;
-                alert('Você pode escolher no máximo 2 coberturas grátis por açaí.');
+                alert('Você pode escolher no máximo 2 coberturas grátis por item.');
             }
         }
         atualizarPreviewModal();
@@ -278,8 +524,19 @@
         let somaExtras = 0;
         let itensCota = [];
 
+        const embSelecionada = document.querySelector('input[name="tipoEmbalagem"]:checked');
+        const embalagem = embSelecionada ? embSelecionada.value : (produtoAtual.ehMilkshake ? 'Copo' : 'Isopor');
+        adicionaisNomes.push('Embalagem: ' + embalagem);
+
         if (produtoAtual.ehProteico) {
             adicionaisNomes.push('Whey Protein (Incluso)');
+        }
+
+        const modoBase = document.querySelector('input[name="modoBase"]:checked')?.value;
+        if (modoBase === 'so_acai') {
+            adicionaisNomes.push('Só Açaí (Sem Creme)');
+        } else if (modoBase === 'so_cremes') {
+            adicionaisNomes.push('Só Cremes (Sem Açaí)');
         }
 
         document.querySelectorAll('.check-adicional:checked').forEach(chk => {
@@ -287,6 +544,10 @@
             const nome = chk.dataset.nome;
             const preco = parseFloat(chk.dataset.preco);
             const tipo = chk.dataset.tipo;
+
+            if (produtoAtual.ehMilkshake && tipo !== 'creme' && tipo !== 'cobertura') {
+                return;
+            }
 
             adicionaisIds.push(id);
             adicionaisNomes.push(nome);
@@ -298,7 +559,6 @@
             }
         });
 
-        // Usa a cota grátis primeiro nas frutas (R$ 2,00) e depois nos secos (R$ 1,00)
         itensCota.sort((a, b) => b - a);
         for (let i = produtoAtual.cota; i < itensCota.length; i++) {
             somaExtras += itensCota[i];
@@ -328,6 +588,14 @@
     }
 
     function confirmarItemCarrinho() {
+        const modoBase = document.querySelector('input[name="modoBase"]:checked')?.value;
+        const cremesMarcados = document.querySelectorAll('.check-adicional[data-tipo="creme"]:checked').length;
+
+        if (modoBase === 'so_cremes' && cremesMarcados === 0) {
+            alert('Você marcou "Só Cremes (Sem Açaí)". Por favor, selecione pelo menos 1 creme!');
+            return;
+        }
+
         const calc = calcularSelecaoAtual();
 
         carrinho.push({
