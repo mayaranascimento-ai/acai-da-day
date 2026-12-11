@@ -98,6 +98,7 @@ public class CargaInicialConfig {
                     criarAdicional("[Extra] Cobertura de Nutella (+R$ 2,00)", "2.00"),
                     criarAdicional("[Extra] Creme Cravejado (+R$ 2,00)", "2.00"),
                     criarAdicional("[Extra] Creme de Pistache (+R$ 3,00)", "3.00"),
+                    criarAdicional("[Extra] Geleia de Morango (+R$ 3,00)", "3.00"),
 
                     // FRUTAS (Contam na cota grátis; excedente = R$ 2,00)
                     criarAdicional("[Fruta] Abacaxi", "2.00"),
@@ -134,6 +135,13 @@ public class CargaInicialConfig {
                     criarAdicional("[Adicional] Uvas Passas", "1.00"),
                     criarAdicional("[Adicional] Mel", "1.00")
                 ));
+            }
+
+            // Garante que a Geleia de Morango seja adicionada mesmo em bancos já populados
+            boolean existeGeleiaMorango = adicionalRepo.findAll().stream()
+                    .anyMatch(a -> a.getNome() != null && a.getNome().contains("Geleia de Morango"));
+            if (!existeGeleiaMorango) {
+                adicionalRepo.save(criarAdicional("[Extra] Geleia de Morango (+R$ 3,00)", "3.00"));
             }
         };
     }

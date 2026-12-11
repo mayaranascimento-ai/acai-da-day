@@ -45,7 +45,7 @@ public class ClientePedidoController {
     public String meusPedidos(Authentication auth, Model model) {
         Usuario cliente = usuarioRepo.findByEmail(auth.getName()).orElseThrow();
         model.addAttribute("pedidos", pedidoRepo.findByClienteOrderByDataHoraDesc(cliente));
-        return "cliente/meus-pedidos";
+        return "meus-pedidos";
     }
 
     @PostMapping("/finalizar-pedido")
